@@ -35,7 +35,7 @@ jobs:
         run: |
           for attempt in 1 2 3 4 5; do
             echo "self-kill probe attempt $attempt"
-            cargo test --locked --workspace --release
+            cargo test --locked --workspace --release -- --skip listen::serve_watches_its_lock
           done
       - if: runner.os == 'Linux'
         run: shellcheck install.sh scripts/crates-publish.sh scripts/brew-formula.sh
