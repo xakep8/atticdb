@@ -30,6 +30,13 @@ jobs:
       - run: cargo clippy --locked --workspace -- -D warnings
       - run: cargo test --locked --workspace
       - run: cargo test --locked --workspace --release
+      # Diagnostic branch only: repeat the release integration suite to catch a rare self-kill.
+      - if: matrix.os == 'ubuntu-latest' && github.head_ref == 'probe/pr257-self-kill'
+        run: |
+          for attempt in 1 2 3 4 5; do
+            echo "self-kill probe attempt $attempt"
+            cargo test --locked --workspace --release
+          done
       - if: runner.os == 'Linux'
         run: shellcheck install.sh scripts/crates-publish.sh scripts/brew-formula.sh
   # The sims, the fault-inject suite and the Python tests against the release binary.
