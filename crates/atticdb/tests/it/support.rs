@@ -859,6 +859,11 @@ pub fn locked(data: &Path) -> bool {
 pub fn kill_lock_pid(data: &Path) -> Option<i32> {
     let lock = std::fs::read_to_string(data.join("LOCK")).ok()?;
     let pid = lock.strip_prefix("pid=")?.split(' ').next()?.parse().ok()?;
+    assert_ne!(
+        pid,
+        std::process::id() as i32,
+        "diagnostic: kill_holder would SIGKILL its own integration test process; LOCK={lock:?}, data={data:?}"
+    );
     let target = rustix::process::Pid::from_raw(pid)?;
     rustix::process::kill_process(target, rustix::process::Signal::KILL).ok()?;
     Some(pid)
